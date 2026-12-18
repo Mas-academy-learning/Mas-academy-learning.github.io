@@ -313,7 +313,7 @@ progress{width:100%;height:16px;accent-color:var(--teal)}
 
 <div id="toast" role="status" hidden></div>
 
-<footer>MAS Academy © 2026 | Interactive Learning V4.2</footer>
+<footer>MAS Academy © 2026 | Interactive Learning V4.3</footer>
 
 <script>
 "use strict";
@@ -488,24 +488,93 @@ function beep(ok){
   }catch(e){}
 }
 let voices = [];
+let currentUtterance = null; /* keep a reference so mobile browsers do not GC it mid-speech */
+let voicesLoaded = false;
+let voicesChangedFired = false;
+let speechToastShown = false;
+let pendingSpeech = null; /* retry once if voices arrive after a tap but speech never started */
 function loadVoices(){
-  if ("speechSynthesis" in window) voices = speechSynthesis.getVoices() || [];
+  if (!("speechSynthesis" in window)) return voices;
+  try{ voices = speechSynthesis.getVoices() || []; }catch(e){ voices = []; }
+  if (voices.length) voicesLoaded = true;
+  return voices;
+}
+function pickArabicVoice(){
+  loadVoices();
+  const norm = v => (v.lang || "").toLowerCase().replace(/_/g, "-");
+  return voices.find(v => norm(v) === "ar-sa" || norm(v).startsWith("ar-sa-"))
+      || voices.find(v => norm(v) === "ar" || norm(v).startsWith("ar-"))
+      || voices.find(v => /arabic|العربية/i.test(v.name || ""))
+      || null;
+}
+function speechUnavailable(manual){
+  if (manual || !speechToastShown){
+    speechToastShown = true;
+    try{ toast("الصوت غير متوفر على هذا الجهاز"); }catch(e){}
+  }
+}
+function speakNow(text, manual, isRetry){
+  const voice = pickArabicVoice();
+  try{
+    speechSynthesis.cancel();
+    if (speechSynthesis.resume) speechSynthesis.resume(); /* Chrome Android stall workaround */
+    const u = new SpeechSynthesisUtterance(stripForSpeech(text));
+    u.lang = "ar-SA";
+    if (voice) u.voice = voice; /* no Arabic voice listed: still try lang-only, many devices use a default Arabic engine */
+    u.rate = 0.85; u.pitch = 1.05; u.volume = 1;
+    currentUtterance = u;
+    let started = false;
+    u.onstart = () => { started = true; speechToastShown = false; pendingSpeech = null; };
+    u.onend = () => { if (currentUtterance === u) currentUtterance = null; };
+    u.onerror = ev => {
+      if (currentUtterance === u) currentUtterance = null;
+      const err = ev && ev.error;
+      if (err !== "interrupted" && err !== "canceled") speechUnavailable(manual);
+    };
+    /* If the voice list was still empty, remember this request: when voices
+       arrive and nothing actually started speaking, retry once with a voice. */
+    if (!voicesLoaded && !isRetry){
+      pendingSpeech = { text, manual, at: Date.now(), started: () => started };
+    } else {
+      pendingSpeech = null;
+    }
+    speechSynthesis.speak(u); /* synchronous inside the tap handler: required by iOS Safari */
+    if (speechSynthesis.resume) speechSynthesis.resume();
+    if (voicesChangedFired && !voices.length) speechUnavailable(manual); /* voice list finished loading and is empty */
+    return true;
+  }catch(e){
+    speechUnavailable(manual);
+    return false;
+  }
+}
+function speak(text, manual){
+  if (!text) return;
+  if (!audioOn){
+    if (manual){ try{ toast("الصوت مغلق، فعّله من زر الصوت أعلى الصفحة"); }catch(e){} }
+    return;
+  }
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)){
+    speechUnavailable(manual);
+    return;
+  }
+  speakNow(text, !!manual, false);
 }
 if ("speechSynthesis" in window){
   loadVoices();
-  speechSynthesis.onvoiceschanged = loadVoices;
-}
-function speak(text){
-  if (!audioOn || !text || !("speechSynthesis" in window)) return;
-  loadVoices();
-  const voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ar"));
-  if (!voice) return; /* graceful no-op when no Arabic voice is available */
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(stripForSpeech(text));
-    u.lang = "ar-SA"; u.voice = voice; u.rate = 0.85; u.pitch = 1.05;
-    speechSynthesis.speak(u);
-  }catch(e){}
+  const onVoices = () => {
+    voicesChangedFired = true;
+    loadVoices();
+    if (!voices.length && pendingSpeech) speechUnavailable(pendingSpeech.manual);
+    if (pendingSpeech && Date.now() - pendingSpeech.at < 4000 && !pendingSpeech.started()
+        && !speechSynthesis.speaking && !speechSynthesis.pending){
+      const p = pendingSpeech; pendingSpeech = null;
+      if (audioOn) speakNow(p.text, p.manual, true);
+    }
+  };
+  if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", onVoices);
+  else speechSynthesis.onvoiceschanged = onVoices;
+  /* Warm up the voice list on the first touch so it is ready before a question. */
+  document.addEventListener("pointerdown", () => loadVoices(), { once:true });
 }
 function stopSpeech(){
   if ("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
@@ -926,7 +995,7 @@ $("replay").onclick = () => startRound();
 $("homeBtn").onclick = goHome;
 $("resultsHome").onclick = goHome;
 $("libraryBtn").onclick = goHome;
-$("speak").onclick = () => { if (question) speak(question.speakPrompt); };
+$("speak").onclick = () => { if (question) speak(question.speakPrompt, true); };
 $("full").onclick = async () => {
   try{
     document.fullscreenElement
