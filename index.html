@@ -151,11 +151,49 @@ progress{width:100%;height:16px;accent-color:var(--teal)}
 .result-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:10px}
 .result-actions button{font-size:21px;font-weight:800;padding:12px 30px}
 
+
+/* ---------- festive banner (Arabic Language Day) ---------- */
+#festBanner{position:relative;overflow:hidden;text-align:center;color:#fff;
+  background:linear-gradient(135deg,var(--navy),#123E63 55%,var(--teal-dark));
+  border:3px solid var(--gold);padding:22px 18px 20px}
+#festBanner .fest-date{margin:0;color:#FFD21F;font-weight:800;font-size:clamp(19px,3.4vw,25px)}
+#festBanner h2{margin:4px 0 2px;font-size:clamp(28px,5.4vw,44px);line-height:1.35}
+#festBanner .fest-sub{margin:0 0 14px;color:#DFF3F5;font-size:clamp(17px,3vw,22px)}
+.fest-stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 16px}
+.fest-stat{background:#ffffff1f;border:2px solid #FFD21F88;border-radius:999px;
+  padding:6px 20px;font-weight:800;font-size:clamp(17px,3vw,22px)}
+.fest-stat b{color:#FFD21F}
+#festStart{background:#FFD21F;color:var(--navy);border-color:#FFD21F;
+  font-size:clamp(19px,3.4vw,24px);font-weight:800;padding:12px 34px;border-radius:999px}
+#festClose{position:absolute;top:8px;inset-inline-end:8px;width:44px;height:44px;
+  min-height:44px;padding:0;border-radius:50%;background:#ffffff22;color:#fff;
+  border-color:#ffffff55;font-size:20px;line-height:1}
+
+/* ---------- quick home play ---------- */
+.home-play{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0 4px;
+  background:#E5F6ED;border:2px dashed var(--teal);border-radius:16px;padding:12px 16px}
+#homePlay{background:var(--teal);color:#fff;border-color:var(--teal);
+  font-size:22px;font-weight:800;padding:12px 30px;border-radius:16px}
+.home-play small{font-size:16px}
+
+/* ---------- certificate buttons & toast ---------- */
+#certActions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:16px}
+#certActions button{background:#FFF3D6;border-color:var(--gold);
+  font-size:20px;font-weight:800;padding:12px 26px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:50;
+  background:var(--navy);color:#fff;border:2px solid var(--gold);border-radius:999px;
+  padding:12px 28px;font-weight:800;font-size:19px;box-shadow:0 10px 30px #0B2A4A55;
+  max-width:min(92vw,560px);text-align:center}
+
 @media (max-width:640px){
   .brand img{width:52px;height:52px}
   .brand h1{font-size:21px}
   .header-actions{margin-inline-start:0}
   .options button{min-width:92px}
+  #festBanner{padding:18px 12px 16px}
+  #homePlay{width:100%}
+  .header-actions{width:100%}
+  .header-actions>*{flex:1 1 auto}
   .wheel-box{--r:104px}
 }
 .wheel-box{--r:118px}
@@ -177,6 +215,7 @@ progress{width:100%;height:16px;accent-color:var(--teal)}
   <div class="header-actions">
     <a class="trial-cta" target="_blank" rel="noopener noreferrer"
        href="https://wa.me/4917684204593?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%AC%D8%B1%D9%91%D8%A8%D9%86%D8%A7%20%D9%85%D9%83%D8%AA%D8%A8%D8%A9%20%D8%A7%D9%84%D8%A3%D9%84%D8%B9%D8%A7%D8%A8%20%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9%20%D9%84%D8%A3%D9%83%D8%A7%D8%AF%D9%8A%D9%85%D9%8A%D8%A9%20%D9%85%D8%A7%D8%B3%20%D9%88%D9%86%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%AD%D8%AC%D8%B2%20%D8%A3%D8%B3%D8%A8%D9%88%D8%B9%D9%8A%D9%86%20%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A%D9%8A%D9%86%20%D8%A8%D9%80%201%20%D9%8A%D9%88%D8%B1%D9%88%20%D9%84%D8%B7%D9%81%D9%84%D9%86%D8%A7.">💬 أسبوعان تجريبيان بـ 1 يورو فقط</a>
+    <button id="shareBtn" type="button">🔗 شارك المكتبة</button>
     <button id="full" type="button">⛶ ملء الشاشة</button>
     <button id="sound" type="button">🔊 الصوت</button>
     <button id="libraryBtn" type="button">📚 المكتبة</button>
@@ -184,8 +223,24 @@ progress{width:100%;height:16px;accent-color:var(--teal)}
 </header>
 
 <main>
+  <section id="festBanner" aria-label="اليوم العالمي للغة العربية">
+    <button id="festClose" type="button" aria-label="إغلاق الإعلان">✕</button>
+    <p class="fest-date">18 ديسمبر | اليوم العالمي للغة العربية</p>
+    <h2>لغتي العربية... هويتي وإبداعي</h2>
+    <p class="fest-sub">احتفلوا معنا بلغة الضاد واكتشفوا عالمًا من التعلّم والمرح!</p>
+    <div class="fest-stats">
+      <span class="fest-stat"><b>34</b> لعبة ونشاطًا</span>
+      <span class="fest-stat"><b>9</b> مستويات</span>
+      <span class="fest-stat">مجاني للجميع</span>
+    </div>
+    <button id="festStart" type="button">🎮 ابدأ مغامرتك الآن</button>
+  </section>
   <section id="setup">
     <h2 class="step"><span class="num">1</span> إعداد الحصة</h2>
+    <div class="home-play">
+      <button id="homePlay" type="button">🏠 العب بالبيت</button>
+      <small>للأهل والأطفال في المنزل: ضغطة واحدة تجهّز كل شيء، ثم اختر لعبة واضغط «ابدأ اللعب».</small>
+    </div>
     <div id="letterSettings">
       <p style="margin:6px 0">اختر الحروف التي درسها الطلاب:</p>
       <div class="bar">
@@ -247,6 +302,7 @@ progress{width:100%;height:16px;accent-color:var(--teal)}
       <h2 id="winnerText"></h2>
       <p id="resultsNote"></p>
       <div class="result-chips" id="resultChips"></div>
+      <div id="certActions"></div>
       <div class="result-actions">
         <button id="replay" class="primary" type="button">🔁 العب مرة أخرى</button>
         <button id="resultsHome" type="button">🏠 العودة للألعاب</button>
@@ -255,7 +311,9 @@ progress{width:100%;height:16px;accent-color:var(--teal)}
   </section>
 </main>
 
-<footer>MAS Academy © 2026 | Interactive Learning V4.1</footer>
+<div id="toast" role="status" hidden></div>
+
+<footer>MAS Academy © 2026 | Interactive Learning V4.2</footer>
 
 <script>
 "use strict";
@@ -854,6 +912,7 @@ function showResults(){
       correctCounts[j] ? "⭐".repeat(correctCounts[j]) : "☆"));
     return chip;
   }));
+  renderCertButtons();
   beep(true);
   speak(winners.length === 1 && players.length > 1
     ? "الفائز هو " + winners[0] : "أحسنتم يا أبطال");
@@ -883,6 +942,157 @@ $("sound").onclick = () => {
   if (!audioOn) stopSpeech();
   renderSound(); saveSetup();
 };
+
+
+/* ---------------- launch additions (V4.2) ---------------- */
+const LIBRARY_URL = "https://mas-academy-learning.github.io/index.html";
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3400);
+}
+
+/* festive banner: dismissible, remembered on this device */
+const BANNER_KEY = "mas-banner-arabic-day-2026";
+try{
+  if (localStorage.getItem(BANNER_KEY) === "1") $("festBanner").hidden = true;
+}catch(e){}
+$("festClose").onclick = () => {
+  $("festBanner").hidden = true;
+  try{ localStorage.setItem(BANNER_KEY, "1"); }catch(e){}
+};
+$("festStart").onclick = () =>
+  $("library").scrollIntoView({ behavior: "smooth" });
+
+/* share the library (Web Share API, copy-link fallback) */
+async function shareLibrary(){
+  const data = {
+    title: "مكتبة ألعاب أكاديمية ماس",
+    text: "🎮 العبوا وتعلّموا العربية مجانًا مع مكتبة ألعاب أكاديمية ماس: " +
+          "34 لعبة تفاعلية من المستوى التأسيسي حتى المتقدم!",
+    url: LIBRARY_URL
+  };
+  if (navigator.share){
+    try{ await navigator.share(data); return; }
+    catch(e){ if (e && e.name === "AbortError") return; }
+  }
+  try{
+    await navigator.clipboard.writeText(LIBRARY_URL);
+    toast("✅ تم نسخ الرابط، شاركوه مع من تحبون");
+  }catch(e){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = LIBRARY_URL;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast("✅ تم نسخ الرابط، شاركوه مع من تحبون");
+    }catch(e2){
+      toast("رابط المكتبة: " + LIBRARY_URL);
+    }
+  }
+}
+$("shareBtn").onclick = shareLibrary;
+
+/* quick home play: one-tap preset for parents, teacher flow untouched */
+$("homePlay").onclick = () => {
+  const first = $("names").value.split(/[,،]/)
+    .map(s => s.trim()).filter(Boolean)[0];
+  $("names").value = first || "البطل";
+  selected = new Set(alphabet);
+  renderLetters();
+  $("rounds").value = "10";
+  selectLevel(activeLevel); /* keep saved level, reset game pick, save setup */
+  saveSetup();
+  $("library").scrollIntoView({ behavior: "smooth" });
+  toast("🏠 وضع اللعب بالبيت جاهز! اختر لعبة واضغط ابدأ اللعب");
+};
+
+/* achievement certificate (canvas -> PNG download, fully local) */
+function renderCertButtons(){
+  $("certActions").replaceChildren(...players.map((p, j) =>
+    button("🏆 شهادة إنجاز: " + p, () => downloadCertificate(j))));
+}
+function downloadCertificate(j){
+  const logo = document.querySelector(".brand img");
+  const go = () => {
+    try{
+      const canvas = drawCertificate(j, logo);
+      const fileName = "شهادة-بطل-اللغة-العربية-" +
+        players[j].replace(/[\\/:*?"<>|]/g, "") + ".png";
+      const save = url => {
+        const a = document.createElement("a");
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        toast("🏆 تم حفظ الشهادة، شاركوها بفخر!");
+      };
+      if (canvas.toBlob){
+        canvas.toBlob(b => {
+          if (b) save(URL.createObjectURL(b));
+          else save(canvas.toDataURL("image/png"));
+        }, "image/png");
+      } else save(canvas.toDataURL("image/png"));
+    }catch(e){
+      toast("تعذّر إنشاء الشهادة على هذا الجهاز");
+    }
+  };
+  if (logo && !logo.complete && logo.src){
+    logo.addEventListener("load", go, { once: true });
+    logo.addEventListener("error", go, { once: true });
+    setTimeout(go, 1200); /* never block on the logo */
+  } else go();
+}
+function drawCertificate(j, logo){
+  const W = 1600, H = 1131;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const c = canvas.getContext("2d");
+  const NAVY = "#0B2A4A", TEAL = "#0E6E70", GOLD = "#C9A227", INK = "#153E59";
+  const FONT = '"Segoe UI", Tahoma, Arial, sans-serif';
+  c.fillStyle = "#F7F3EA"; c.fillRect(0, 0, W, H);
+  c.strokeStyle = NAVY; c.lineWidth = 14; c.strokeRect(36, 36, W - 72, H - 72);
+  c.strokeStyle = GOLD; c.lineWidth = 4;  c.strokeRect(64, 64, W - 128, H - 128);
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillStyle = GOLD; c.font = "64px " + FONT;
+  [[120, 130], [W - 120, 130], [120, H - 130], [W - 120, H - 130]]
+    .forEach(([x, y]) => c.fillText("★", x, y));
+  /* real MAS logo, circular */
+  if (logo && logo.complete && logo.naturalWidth){
+    c.save();
+    c.beginPath(); c.arc(W / 2, 205, 100, 0, Math.PI * 2); c.clip();
+    c.drawImage(logo, W / 2 - 100, 105, 200, 200);
+    c.restore();
+    c.strokeStyle = GOLD; c.lineWidth = 5;
+    c.beginPath(); c.arc(W / 2, 205, 100, 0, Math.PI * 2); c.stroke();
+  }
+  c.direction = "rtl";
+  c.fillStyle = NAVY; c.font = "800 84px " + FONT;
+  c.fillText("شهادة بطل اللغة العربية", W / 2, 395);
+  c.fillStyle = TEAL; c.font = "700 46px " + FONT;
+  c.fillText("تُمنح إلى", W / 2, 478);
+  c.fillStyle = NAVY; c.font = "800 96px " + FONT;
+  c.fillText(players[j], W / 2, 580);
+  c.strokeStyle = GOLD; c.lineWidth = 5;
+  c.beginPath(); c.moveTo(W / 2 - 320, 648); c.lineTo(W / 2 + 320, 648); c.stroke();
+  c.fillStyle = INK; c.font = "46px " + FONT;
+  c.fillText("تقديرًا لإنجازه المتميز في الألعاب التعليمية", W / 2, 715);
+  const stars = Math.max(1, Math.min(10, correctCounts[j]));
+  c.fillStyle = GOLD; c.font = "58px " + FONT;
+  c.fillText("★".repeat(stars), W / 2, 795);
+  c.fillStyle = NAVY; c.font = "800 52px " + FONT;
+  c.fillText("النتيجة: " + scores[j] + " نقطة", W / 2, 875);
+  c.fillStyle = TEAL; c.font = "700 44px " + FONT;
+  c.fillText("بمناسبة اليوم العالمي للغة العربية — 18 ديسمبر 2026", W / 2, 955);
+  c.direction = "ltr";
+  c.fillStyle = NAVY; c.font = "800 44px " + FONT;
+  c.fillText("MAS Academy", W / 2, 1035);
+  return canvas;
+}
 
 /* ---------------- init ---------------- */
 loadSetup();
